@@ -1,6 +1,5 @@
-package adventure;
 
-import java.util.Random;
+package adventure;
 
 public class Player {
 
@@ -10,17 +9,18 @@ public class Player {
     private int intelligence;
     private int totalGold = 0;
 
-    public Player(Random random) {
-        strength = rollStat(random);
-        dexterity = rollStat(random);
-        intelligence = rollStat(random);
+    public Player() {
+
+        strength = rollStat();
+        dexterity = rollStat();
+        intelligence = rollStat();
     }
 
-    private int rollStat(Random random) {
+    private int rollStat() {
 
-        int roll1 = random.nextInt(6) + 1;
-        int roll2 = random.nextInt(6) + 1;
-        int roll3 = random.nextInt(6) + 1;
+        int roll1 = (int)(Math.random() * 6) + 1;
+        int roll2 = (int)(Math.random() * 6) + 1;
+        int roll3 = (int)(Math.random() * 6) + 1;
 
         return roll1 + roll2 + roll3;
     }
@@ -43,5 +43,14 @@ public class Player {
 
     public int getTotalGold() {
         return totalGold;
+    }
+
+    public void takeDamage(int damage) {
+
+        hitPoints = hitPoints - damage;
+
+        if (hitPoints < 0) {
+            hitPoints = 0;
+        }
     }
 }
