@@ -11,8 +11,11 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 
-public class AdventureGame extends Application {
+public class AdventureGame extends Application
+    implements EventHandler<ActionEvent> {
 
     private Game game = new Game();
 
@@ -28,6 +31,8 @@ public class AdventureGame extends Application {
     private Button south = new Button("South");
     private Button east = new Button("East");
     private Button west = new Button("West");
+    private Button fightButton = new Button("Fight");
+    private Button runButton = new Button("Run Away");
 
     @Override
     public void start(Stage stage) {
@@ -68,10 +73,13 @@ public class AdventureGame extends Application {
         directions.add(east, 2, 1);
         directions.add(south, 1, 2);
 
-        north.setOnAction(e -> move(-1, 0));
-        south.setOnAction(e -> move(1, 0));
-        east.setOnAction(e -> move(0, 1));
-        west.setOnAction(e -> move(0, -1));
+        north.setOnAction(this);
+        south.setOnAction(this);
+        east.setOnAction(this);
+        west.setOnAction(this);
+
+        fightButton.setOnAction(this);
+        runButton.setOnAction(this);
 
         status.setWrapText(true);
         status.setMaxWidth(250);
@@ -81,7 +89,9 @@ public class AdventureGame extends Application {
             new Label("Navigation"),
             directions,
             location,
-            status
+            status,
+            fightButton,
+            runButton
         );
 
         controls.setAlignment(Pos.TOP_CENTER);
@@ -109,13 +119,46 @@ public class AdventureGame extends Application {
 
         refresh();
 
-        Scene scene = new Scene(root, 680, 540);
+        Scene scene = new Scene(root, 680, 600);
 
         stage.setTitle("Dungeon Adventure");
         stage.setScene(scene);
         stage.show();
     }
 
+        @Override
+public void handle(ActionEvent event) {
+
+    if (event.getSource() == north) {
+
+        move(-1, 0);
+    }
+    else if (event.getSource() == south) {
+
+        move(1, 0);
+    }
+    else if (event.getSource() == east) {
+
+        move(0, 1);
+    }
+    else if (event.getSource() == west) {
+
+        move(0, -1);
+    }
+    else if (event.getSource() == fightButton) {
+
+        message.setText(game.fight());
+
+        refresh();
+    }
+    else if (event.getSource() == runButton) {
+
+        message.setText(game.runAway());
+
+        refresh();
+    }
+}
+        
     private void move(int dr, int dc) {
 
         message.setText(game.move(dr, dc));
@@ -180,6 +223,13 @@ public class AdventureGame extends Application {
         south.setDisable(!game.canMove(1, 0));
         east.setDisable(!game.canMove(0, 1));
         west.setDisable(!game.canMove(0, -1));
+        fightButton.setDisable(
+    game.isGameOver() || !game.hasMonster()
+);
+
+runButton.setDisable(
+    game.isGameOver() || !game.hasMonster()
+);
     }
 
     public static void main(String[] args) {
