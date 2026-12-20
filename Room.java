@@ -1,9 +1,11 @@
 package adventure;
 
 public class Room {
+
     private int row;
     private int column;
     private boolean blocked;
+    private NPC npc;
 
     public Room(int row, int column, boolean blocked) {
         this.row = row;
@@ -21,5 +23,13 @@ public class Room {
 
     public boolean isBlocked() {
         return blocked;
+    }
+
+    public NPC getNpc() {
+        return npc;
+    }
+
+    public void setNpc(NPC npc) {
+        this.npc = npc;
     }
 }
