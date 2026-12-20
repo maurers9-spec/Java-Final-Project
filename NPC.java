@@ -1,6 +1,5 @@
-package adventure;
 
-import java.util.Random;
+package adventure;
 
 public class NPC {
 
@@ -9,9 +8,9 @@ public class NPC {
     private int dexterity;
     private int intelligence;
 
-    public NPC(Random random) {
+    public NPC() {
 
-        int roll = random.nextInt(6) + 1;
+        int roll = (int)(Math.random() * 6) + 1;
 
         hitPoints = roll;
         strength = roll * 2;
@@ -33,5 +32,14 @@ public class NPC {
 
     public int getIntelligence() {
         return intelligence;
+    }
+
+    public void takeDamage(int damage) {
+
+        hitPoints = hitPoints - damage;
+
+        if (hitPoints < 0) {
+            hitPoints = 0;
+        }
     }
 }
