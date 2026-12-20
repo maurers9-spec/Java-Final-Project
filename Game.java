@@ -1,19 +1,17 @@
 package adventure;
 
 import java.util.Scanner;
-import java.util.Random;
 
 public class Game {
 
     public static final int SIZE = 10;
-    private final Random random = new Random();
-    private final Player player = new Player(random);
+    private final Player player = new Player();
 
     
     private Room[][] rooms = new Room[SIZE][SIZE];
 
-    private int row = 5;
-    private int column = 5;
+    private int previousRow = -1;
+    private int previousColumn = -1;
 
     public Game() {
 
@@ -23,8 +21,8 @@ public class Game {
                 boolean blocked = isBlockedLocation(r, c);
 
                 rooms[r][c] = new Room(r, c, blocked);
-                if (!blocked && random.nextBoolean()) {
-    rooms[r][c].setNpc(new NPC(random));
+               if (!blocked && Math.random() < 0.5) {
+    rooms[r][c].setNpc(new NPC());
 }
             }
         }
@@ -62,24 +60,50 @@ public Player getPlayer() {
             && c >= 0 && c < SIZE
             && !rooms[r][c].isBlocked();
     }
+    
+public boolean hasMonster() {
 
+    return getCurrentRoom().getNpc() != null;
+}
+
+public boolean isGameOver() {
+
+    return player.getHitPoints() <= 0;
+}
+
+private int rollDie(int sides) {
+
+    return (int)(Math.random() * sides) + 1;
+}
+
+    
     public boolean canMove(int dr, int dc) {
 
-        return Math.abs(dr) + Math.abs(dc) == 1
-            && isOpen(row + dr, column + dc);
+    return !isGameOver() && !hasMonster()
+        && Math.abs(dr) + Math.abs(dc) == 1
+        && isOpen(row + dr, column + dc);
+}
+
+    
+private void moveTo(int r, int c) {
+
+    previousRow = row;
+    previousColumn = column;
+
+    row = r;
+    column = c;
+}
+
+public String move(int dr, int dc) {
+
+    if (!canMove(dr, dc)) {
+        return "You cannot move in that direction.";
     }
 
-    public String move(int dr, int dc) {
+    moveTo(row + dr, column + dc);
 
-        if (!canMove(dr, dc)) {
-            return "You cannot move in that direction.";
-        }
-
-        row = row + dr;
-        column = column + dc;
-
-        return "Moved to " + getLocation();
-    }
+    return "Moved to " + getLocation();
+}
 
     public String getLocation() {
 
@@ -87,7 +111,12 @@ public Player getPlayer() {
             + ", " + (column + 1) + ")";
     }
 
-    public String describeRoom() {
+    
+public String describeRoom() {
+
+    if (isGameOver()) {
+        return "Game over! Your character has died.";
+    }
 
     NPC npc = getCurrentRoom().getNpc();
 
@@ -101,6 +130,131 @@ public Player getPlayer() {
         + " INT: " + npc.getIntelligence();
 }
 
+    public String fight() {
+
+    if (isGameOver()) {
+        return "Game over!";
+    }
+
+    if (!hasMonster()) {
+        return "There is no monster to fight.";
+    }
+
+    NPC npc = getCurrentRoom().getNpc();
+
+    int roll = rollDie(20);
+
+    String result = "You rolled " + roll + ". ";
+
+    if (roll >= npc.getDexterity()) {
+
+        int damage = player.getStrength() / 3;
+
+        npc.takeDamage(damage);
+
+        result = result + "You dealt "
+            + damage + " damage. ";
+    }
+    else {
+
+        result = result + "You missed. ";
+    }
+
+    if (npc.getHitPoints() <= 0) {
+
+        getCurrentRoom().setNpc(null);
+
+        return result + "You defeated the monster!";
+    }
+
+    return result + monsterAttack(npc);
+}
+
+    private String monsterAttack(NPC npc) {
+
+    int roll = rollDie(20);
+
+    if (roll >= player.getDexterity()) {
+
+        int damage = npc.getStrength() / 3;
+
+        if (damage < 1) {
+            damage = 1;
+        }
+
+        player.takeDamage(damage);
+
+        return "Monster rolled " + roll
+            + " and dealt " + damage + " damage.";
+    }
+
+    return "Monster rolled " + roll + " and missed.";
+}
+
+    
+public String runAway() {
+
+    if (isGameOver()) {
+        return "Game over!";
+    }
+
+    if (!hasMonster()) {
+        return "There is no monster to run away from.";
+    }
+
+    int escapeRow = row;
+    int escapeColumn = column;
+
+    if (isOpen(previousRow, previousColumn)) {
+
+        escapeRow = previousRow;
+        escapeColumn = previousColumn;
+    }
+    else if (isOpen(row - 1, column)) {
+
+        escapeRow = row - 1;
+    }
+    else if (isOpen(row + 1, column)) {
+
+        escapeRow = row + 1;
+    }
+    else if (isOpen(row, column - 1)) {
+
+        escapeColumn = column - 1;
+    }
+    else if (isOpen(row, column + 1)) {
+
+        escapeColumn = column + 1;
+    }
+    else {
+
+        return "There is nowhere to run.";
+    }
+
+    NPC npc = getCurrentRoom().getNpc();
+
+    String result;
+
+    if (rollDie(20) < npc.getIntelligence()) {
+
+        result = "The monster saw you! "
+            + monsterAttack(npc);
+    }
+    else {
+
+        result = "You slipped away unnoticed.";
+    }
+
+    if (isGameOver()) {
+        return result + " You did not escape.";
+    }
+
+    moveTo(escapeRow, escapeColumn);
+
+    return result + " You escaped to "
+        + getLocation() + ".";
+}
+    
     public void printMap() {
 
         for (int r = 0; r < SIZE; r++) {
@@ -130,7 +284,7 @@ public Player getPlayer() {
 
         System.out.println("Dungeon Adventure");
 
-        while (true) {
+        while (!game.isGameOver()) {
 
             game.printMap();
 
@@ -146,6 +300,8 @@ public Player getPlayer() {
             System.out.println("S = South");
             System.out.println("E = East");
             System.out.println("W = West");
+            System.out.println("F = Fight");
+            System.out.println("R = Run away");
             System.out.println("Q = Quit");
 
             String choice = input.nextLine();
@@ -162,6 +318,14 @@ public Player getPlayer() {
             else if (choice.equalsIgnoreCase("W")) {
                 System.out.println(game.move(0, -1));
             }
+            else if (choice.equalsIgnoreCase("F")) {
+
+                System.out.println(game.fight());
+            }
+            else if (choice.equalsIgnoreCase("R")) {
+
+                System.out.println(game.runAway());
+            }
             else if (choice.equalsIgnoreCase("Q")) {
                 break;
             }
@@ -169,7 +333,10 @@ public Player getPlayer() {
                 System.out.println("Invalid direction.");
             }
         }
+    if (game.isGameOver()) {
 
+    System.out.println("Game over! Your character has died.");
+}
         input.close();
     }
 }
