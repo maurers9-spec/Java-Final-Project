@@ -53,4 +53,14 @@ public class Player {
             hitPoints = 0;
         }
     }
+
+    public void addGold(int amount) {
+
+        totalGold = totalGold + amount;
+    }
+
+    public void restoreHealth() {
+
+        hitPoints = 20;
+    }
 }
