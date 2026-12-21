@@ -33,6 +33,8 @@ public class AdventureGame extends Application
     private Button west = new Button("West");
     private Button fightButton = new Button("Fight");
     private Button runButton = new Button("Run Away");
+    private Button searchButton = new Button("Search for Gold");
+    private Button sleepButton = new Button("Sleep");
 
     @Override
     public void start(Stage stage) {
@@ -80,6 +82,8 @@ public class AdventureGame extends Application
 
         fightButton.setOnAction(this);
         runButton.setOnAction(this);
+        searchButton.setOnAction(this);
+        sleepButton.setOnAction(this);
 
         status.setWrapText(true);
         status.setMaxWidth(250);
@@ -91,7 +95,9 @@ public class AdventureGame extends Application
             location,
             status,
             fightButton,
-            runButton
+            runButton,
+            searchButton,
+            sleepButton
         );
 
         controls.setAlignment(Pos.TOP_CENTER);
@@ -119,7 +125,7 @@ public class AdventureGame extends Application
 
         refresh();
 
-        Scene scene = new Scene(root, 680, 600);
+        Scene scene = new Scene(root, 680, 680);
 
         stage.setTitle("Dungeon Adventure");
         stage.setScene(scene);
@@ -154,6 +160,18 @@ public void handle(ActionEvent event) {
     else if (event.getSource() == runButton) {
 
         message.setText(game.runAway());
+
+        refresh();
+    }
+    else if (event.getSource() == searchButton) {
+
+        message.setText(game.searchRoom());
+
+        refresh();
+    }
+    else if (event.getSource() == sleepButton) {
+
+        message.setText(game.sleep());
 
         refresh();
     }
@@ -206,7 +224,7 @@ public void handle(ActionEvent event) {
         Player player = game.getPlayer();
 
         stats.setText(
-            "HP: " + player.getHitPoints()
+            "HP: " + player.getHitPoints() + "/20"
             + "    Strength: " + player.getStrength()
             + "    Dexterity: " + player.getDexterity()
             + "    Intelligence: " + player.getIntelligence()
@@ -229,6 +247,14 @@ public void handle(ActionEvent event) {
 
 runButton.setDisable(
     game.isGameOver() || !game.hasMonster()
+);
+        
+searchButton.setDisable(
+    game.isGameOver() || game.hasMonster()
+);
+
+sleepButton.setDisable(
+    game.isGameOver() || game.hasMonster()
 );
     }
 
