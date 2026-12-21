@@ -10,6 +10,8 @@ public class Game {
     
     private Room[][] rooms = new Room[SIZE][SIZE];
 
+    private int row = 5;
+    private int column = 5;
     private int previousRow = -1;
     private int previousColumn = -1;
 
@@ -121,8 +123,19 @@ public String describeRoom() {
     NPC npc = getCurrentRoom().getNpc();
 
     if (npc == null) {
-        return "The path is clear.";
+
+        if (getCurrentRoom().getGold() == 0) {
+            return "The room is clear. No gold remains.";
+        }
+
+        return "The room is clear. You can search or sleep.";
     }
+
+    return "A monster is here! HP: " + npc.getHitPoints()
+        + " STR: " + npc.getStrength()
+        + " DEX: " + npc.getDexterity()
+        + " INT: " + npc.getIntelligence();
+}
 
     return "A monster is here! HP: " + npc.getHitPoints()
         + " STR: " + npc.getStrength()
@@ -254,7 +267,67 @@ public String runAway() {
     return result + " You escaped to "
         + getLocation() + ".";
 }
+
+
+    public String searchRoom() {
+
+    if (isGameOver()) {
+        return "Game over!";
+    }
+
+    if (hasMonster()) {
+        return "You cannot search while a monster is here.";
+    }
+
+    Room room = getCurrentRoom();
+
+    if (room.getGold() == 0) {
+        return "There is no gold left in this room.";
+    }
+
+    int roll = rollDie(20);
+
+    if (roll < player.getIntelligence()) {
+
+        int found = room.getGold();
+
+        player.addGold(found);
+        room.setGold(0);
+
+        return "You rolled " + roll + ". You found "
+            + found + " gold!";
+    }
+
+    return "You rolled " + roll
+        + ". You did not find any gold.";
+}
+
+    public String sleep() {
     
+        if (isGameOver()) {
+            return "Game over!";
+        }
+    
+        if (hasMonster()) {
+            return "You cannot sleep while a monster is here.";
+        }
+    
+        player.restoreHealth();
+    
+        if (rollDie(6) == 1) {
+    
+            NPC npc = new NPC();
+    
+            getCurrentRoom().setNpc(npc);
+    
+            return "You recovered your health, but a monster found you! "
+                + monsterAttack(npc);
+        }
+    
+        return "You slept safely and restored all 20 hit points.";
+    }
+
+
     public void printMap() {
 
         for (int r = 0; r < SIZE; r++) {
@@ -294,7 +367,8 @@ public String runAway() {
             System.out.println("HP: " + game.getPlayer().getHitPoints()
     + " STR: " + game.getPlayer().getStrength()
     + " DEX: " + game.getPlayer().getDexterity()
-    + " INT: " + game.getPlayer().getIntelligence());
+    + " INT: " + game.getPlayer().getIntelligence()
+    + " Gold: " + game.getPlayer().getTotalGold());
             
             System.out.println("N = North");
             System.out.println("S = South");
@@ -302,6 +376,8 @@ public String runAway() {
             System.out.println("W = West");
             System.out.println("F = Fight");
             System.out.println("R = Run away");
+            System.out.println("G = Search for gold");
+            System.out.println("Z = Sleep");
             System.out.println("Q = Quit");
 
             String choice = input.nextLine();
@@ -325,6 +401,15 @@ public String runAway() {
             else if (choice.equalsIgnoreCase("R")) {
 
                 System.out.println(game.runAway());
+            }
+
+            else if (choice.equalsIgnoreCase("G")) {
+            
+                System.out.println(game.searchRoom());
+            }
+            else if (choice.equalsIgnoreCase("Z")) {
+            
+                System.out.println(game.sleep());
             }
             else if (choice.equalsIgnoreCase("Q")) {
                 break;
