@@ -1,3 +1,4 @@
+
 package adventure;
 
 public class Room {
@@ -6,11 +7,20 @@ public class Room {
     private int column;
     private boolean blocked;
     private NPC npc;
+    private int gold;
 
     public Room(int row, int column, boolean blocked) {
+
         this.row = row;
         this.column = column;
         this.blocked = blocked;
+
+        if (blocked) {
+            gold = 0;
+        }
+        else {
+            gold = (int)(Math.random() * 20) + 1;
+        }
     }
 
     public int getRow() {
@@ -31,5 +41,13 @@ public class Room {
 
     public void setNpc(NPC npc) {
         this.npc = npc;
+    }
+
+    public int getGold() {
+        return gold;
+    }
+
+    public void setGold(int gold) {
+        this.gold = gold;
     }
 }
